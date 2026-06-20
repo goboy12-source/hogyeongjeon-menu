@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>호경전 다국어 메뉴</title>
+<style>
+:root{--bg:#f7f4ef;--paper:#fffdfa;--ink:#24211f;--muted:#7a6f66;--line:#e7ded3;--accent:#8b6b46;}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f8f5ef,#eee6da);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 14px 28px}
+.header{text-align:center;padding:18px 10px 8px}
+.brand{font-family:Georgia,serif;font-size:34px;letter-spacing:.08em;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.langs{display:flex;gap:7px;justify-content:center;position:sticky;top:0;background:rgba(247,244,239,.92);backdrop-filter:blur(8px);padding:10px 0;z-index:5}
+button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 12px;font-size:13px;color:var(--ink)}
+button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.carousel{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 14px 40px rgba(50,40,30,.12)}
+.track{display:flex;transition:transform .35s ease}
+.page{min-width:100%;background:var(--paper);padding:34px 26px 26px;min-height:610px;border:1px solid var(--line)}
+h1{font-family:Georgia,serif;text-align:center;font-size:31px;letter-spacing:.06em;margin:0 0 20px}
+.price{text-align:center;font-size:25px;margin:6px 0 34px}.old{text-decoration:line-through;color:#6f6258;margin-right:8px}.new{font-weight:700}
+.note{text-align:center;color:var(--muted);font-size:13px;margin:-8px 0 20px}
+.items{margin:0;padding:0;list-style:none}
+.items li{padding:15px 0;border-bottom:1px solid var(--line);font-size:18px;line-height:1.45}
+.menu-row{display:flex;gap:16px;justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 0;align-items:flex-start}
+.menu-name{font-size:17px;line-height:1.35}.menu-price{white-space:nowrap;color:#322d29;font-weight:600}
+.footer{margin-top:28px;color:var(--muted);font-size:12px;text-align:center}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:14px 6px 0}
+.arrow{font-size:20px;width:44px;height:44px;border-radius:50%;background:#fff}
+.counter{color:var(--muted);font-size:14px}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header"><div class="brand" id="brand"></div><div class="sub" id="subtitle"></div></div>
+  <div class="langs">
+    <button data-lang="en" class="active">English</button>
+    <button data-lang="zh">中文</button>
+    <button data-lang="ja">日本語</button>
+  </div>
+  <div class="carousel"><div class="track" id="track"></div></div>
+  <div class="nav">
+    <button class="arrow" id="prev">‹</button><div class="counter" id="counter"></div><button class="arrow" id="next">›</button>
+  </div>
+  <div class="hint">Swipe left or right to turn pages.</div>
+</div>
+<script>
+const DATA = {"en": {"language": "English", "brand": "Hogyeongjeon", "subtitle": "Multilingual Menu", "vat": "All prices are inclusive of 10% VAT.", "pages": [{"title": "SET A", "price_old": "29,000 KRW", "price": "25,000 KRW", "items": ["Fried Dumplings 2 pcs", "Choose 1: Sweet and Sour Pork or Guobaorou", "Half-size meal: Choose 1 from Jajangmyeon, Jjamppong, or Crab Meat Fried Rice", "Dessert"]}, {"title": "SET B", "price_old": "49,500 KRW", "price": "35,000 KRW", "items": ["Mushroom Crab Meat Soup", "Choose 2: Sweet and Sour Pork, Guobaorou, Fried Chicken with Garlic Sauce, Fried Chicken with Hot Pepper Soy Sauce, Fried Shrimp with Mango Mayonnaise Sauce, Fried Shrimp with Chili Sauce, or Sautéed Shredded Korean Beef with Bell Peppers & Chinese Rolls", "Half-size meal: Choose 1 from Jajangmyeon, Jjamppong, or Crab Meat Fried Rice", "Dessert"]}, {"title": "Set Menu", "note": "Minimum order of 2 people required", "price": "55,000 KRW / person", "items": ["Chef's Special Choice", "Mushroom Crab Meat Soup", "Sautéed Seafood and Vegetables", "Sautéed Shredded Korean Beef with Bell Peppers & Chinese Rolls", "Sweet and Sour Pork", "Meal: Your choice of Chinese noodles or fried rice", "Dessert"]}, {"title": "Soups · Vegetables · Bean Curd", "items": [["Mushroom Crab Meat Soup", "10,000"], ["Hot & Sour Soup, Assorted Seafood", "10,000"], ["Sautéed Cabbage with Oyster Sauce", "20,000"], ["Cantonese Style Braised Eggplant and Bean Curd", "28,000"]]}, {"title": "Meats · Poultry", "items": [["Guobaorou, Fried Sliced Pork with Sweet and Sour Sauce", "39,000"], ["Sweet and Sour Pork", "39,000"], ["Sautéed Shredded Korean Beef with Bell Peppers & Chinese Rolls", "45,000"], ["Fried Chicken with Garlic Sauce", "37,000"], ["Fried Chicken with Hot Pepper Soy Sauce", "37,000"]]}, {"title": "Seafood", "items": [["Fried Shrimp with Mango Mayonnaise Sauce (7 pcs)", "42,000"], ["Fried Shrimp with Chili Sauce (7 pcs)", "42,000"], ["Braised Sea Cucumber, Shrimp and Beef", "47,000"], ["Sizzling Rice Soup with Seafood", "47,000"], ["Sautéed Seafood and Vegetables, Whole Abalone", "72,000"]]}, {"title": "Noodles", "items": [["Noodles with Seafood and Black Bean Sauce", "13,000"], ["Wok Fried Noodles with Seafood and Black Bean Sauce", "15,000"], ["Spicy Noodle Soup with Vegetables and Seafood", "18,000"], ["Wok Fried Spicy Noodles with Vegetables and Seafood", "18,000"], ["Noodle Soup with Vegetables and Seafood", "18,000"], ["Egg Noodles with Spicy Bean Curd and Beef", "18,000"], ["Cantonese Style Spicy Noodles with Vegetables and Seafood", "20,000"], ["Spicy Noodle Soup with Special Vegetables and Seafood", "25,000"]]}, {"title": "Rice", "items": [["Crab Meat Fried Rice", "18,000"], ["Fried Rice with XO Sauce", "18,000"], ["Seafood Fried Rice", "18,000"], ["Spicy Rice Soup with Vegetables and Seafood", "18,000"], ["Spicy Bean Curd with Beef Over Steamed Rice", "18,000"], ["Stir-Fried Glass Noodles and Vegetables Over Steamed Rice", "20,000"], ["Rice with Braised Eggplant", "20,000"], ["Braised Sea Cucumber, Beef and Shrimp Over Steamed Rice", "24,000"], ["Chop Suey Over Steamed Rice", "28,000"]]}]}, "zh": {"language": "中文", "brand": "豪景殿", "subtitle": "多语言菜单", "vat": "以上价格均含10%增值税。", "pages": [{"title": "套餐 A", "price_old": "29,000韩元", "price": "25,000韩元", "items": ["炸饺子 2个", "任选1道：糖醋肉或锅包肉", "半份主食：炸酱面、海鲜辣汤面或蟹肉炒饭任选1种", "甜点"]}, {"title": "套餐 B", "price_old": "49,500韩元", "price": "35,000韩元", "items": ["蟹肉蘑菇羹", "任选2道：糖醋肉、锅包肉、蒜香炸鸡、花椒酱油炸鸡、芒果奶油虾、干烧虾、青椒牛肉丝配花卷", "半份主食：炸酱面、海鲜辣汤面或蟹肉炒饭任选1种", "甜点"]}, {"title": "套餐菜单", "note": "2人起订", "price": "55,000韩元 / 位", "items": ["主厨精选", "蟹肉蘑菇羹", "八珍烩海鲜", "青椒牛肉丝配花卷", "糖醋肉", "主食：中式面或炒饭任选", "甜点"]}, {"title": "汤 · 蔬菜 · 豆腐", "items": [["蟹肉蘑菇羹", "10,000"], ["海鲜酸辣汤", "10,000"], ["蚝油炒白菜", "20,000"], ["广式茄子豆腐煲", "28,000"]]}, {"title": "肉类 · 家禽类", "items": [["锅包肉", "39,000"], ["糖醋肉", "39,000"], ["青椒牛肉丝配花卷", "45,000"], ["蒜香炸鸡", "37,000"], ["花椒酱油炸鸡", "37,000"]]}, {"title": "海鲜", "items": [["芒果奶油虾 7只", "42,000"], ["干烧虾 7只", "42,000"], ["海参虾仁牛肉烩", "47,000"], ["海鲜锅巴汤", "47,000"], ["八珍烩海鲜（整只鲍鱼）", "72,000"]]}, {"title": "面类", "items": [["海鲜炸酱面", "13,000"], ["海鲜炒炸酱面", "15,000"], ["海鲜蔬菜辣汤面", "18,000"], ["海鲜蔬菜炒辣面", "18,000"], ["白汤面", "18,000"], ["麻婆豆腐拌面", "18,000"], ["广式炒面", "20,000"], ["特选辣汤面", "25,000"]]}, {"title": "饭类", "items": [["蟹肉炒饭", "18,000"], ["XO虾仁炒饭", "18,000"], ["海鲜炒饭", "18,000"], ["海鲜蔬菜辣汤饭", "18,000"], ["麻婆豆腐盖饭", "18,000"], ["杂菜盖饭", "20,000"], ["茄子盖饭", "20,000"], ["海参牛肉虾仁盖饭", "24,000"], ["杂汤饭", "28,000"]]}]}, "ja": {"language": "日本語", "brand": "ホギョンジョン", "subtitle": "多言語メニュー", "vat": "表示価格には10%の付加価値税が含まれています。", "pages": [{"title": "セット A", "price_old": "29,000ウォン", "price": "25,000ウォン", "items": ["揚げ餃子 2個", "1品選択：酢豚 または クォバロウ", "ハーフサイズのお食事：ジャージャー麺、チャンポン、蟹肉炒飯から1品選択", "デザート"]}, {"title": "セット B", "price_old": "49,500ウォン", "price": "35,000ウォン", "items": ["蟹肉入りきのこスープ", "2品選択：酢豚、クォバロウ、鶏のガーリックソース、花椒醤油チキン、海老のマンゴーマヨネーズ、海老のチリソース、細切り牛肉とピーマン炒め 花巻添え", "ハーフサイズのお食事：ジャージャー麺、チャンポン、蟹肉炒飯から1品選択", "デザート"]}, {"title": "セットメニュー", "note": "2名様よりご注文いただけます", "price": "55,000ウォン / 1名様", "items": ["シェフ特選料理", "蟹肉入りきのこスープ", "海鮮と野菜の炒め物", "細切り牛肉とピーマン炒め 花巻添え", "酢豚", "お食事：中国麺または炒飯から選択", "デザート"]}, {"title": "スープ · 野菜 · 豆腐", "items": [["蟹肉入りきのこスープ", "10,000"], ["海鮮入り酸辣湯", "10,000"], ["白菜のオイスターソース炒め", "20,000"], ["広東風 茄子と豆腐の煮込み", "28,000"]]}, {"title": "肉類 · 鶏肉", "items": [["クォバロウ", "39,000"], ["酢豚", "39,000"], ["細切り牛肉とピーマン炒め 花巻添え", "45,000"], ["鶏のガーリックソース", "37,000"], ["花椒醤油チキン", "37,000"]]}, {"title": "海鮮", "items": [["海老のマンゴーマヨネーズ 7尾", "42,000"], ["海老のチリソース 7尾", "42,000"], ["ナマコ・海老・牛肉の煮込み", "47,000"], ["海鮮おこげスープ", "47,000"], ["海鮮と野菜の炒め物（丸ごと鮑入り）", "72,000"]]}, {"title": "麺類", "items": [["海鮮ジャージャー麺", "13,000"], ["海鮮炒めジャージャー麺", "15,000"], ["海鮮野菜チャンポン", "18,000"], ["海鮮野菜炒めチャンポン", "18,000"], ["白チャンポン", "18,000"], ["麻婆豆腐麺", "18,000"], ["広東式炒め麺", "20,000"], ["特選チャンポン", "25,000"]]}, {"title": "ご飯類", "items": [["蟹肉炒飯", "18,000"], ["XO海老炒飯", "18,000"], ["海鮮炒飯", "18,000"], ["海鮮野菜チャンポン飯", "18,000"], ["麻婆豆腐丼", "18,000"], ["チャプチェ丼", "20,000"], ["茄子丼", "20,000"], ["ナマコ・牛肉・海老のあんかけご飯", "24,000"], ["雑湯飯", "28,000"]]}]}};
+let lang='en', page=0;
+const track=document.getElementById('track');
+const brand=document.getElementById('brand');
+const subtitle=document.getElementById('subtitle');
+const counter=document.getElementById('counter');
+function render(){
+  const d=DATA[lang]; brand.textContent=d.brand; subtitle.textContent=d.subtitle;
+  track.innerHTML=d.pages.map(p=>{
+    let body = Array.isArray(p.items[0])
+      ? p.items.map(i=>`<div class="menu-row"><div class="menu-name">${i[0]}</div><div class="menu-price">${i[1]}</div></div>`).join('')
+      : `<ul class="items">${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+    return `<section class="page"><h1>${p.title}</h1>${p.note?`<div class="note">${p.note}</div>`:''}${p.price?`<div class="price">${p.price_old?`<span class="old">${p.price_old}</span>`:''}<span class="new">${p.price}</span></div>`:''}${body}<div class="footer">${d.vat}</div></section>`
+  }).join('');
+  page=Math.min(page,d.pages.length-1); update();
+}
+function update(){track.style.transform=`translateX(${-page*100}%)`;counter.textContent=`${page+1} / ${DATA[lang].pages.length}`;}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-lang]').forEach(x=>x.classList.remove('active'));b.classList.add('active');lang=b.dataset.lang;page=0;render();});
+document.getElementById('prev').onclick=()=>{page=Math.max(0,page-1);update();};
+document.getElementById('next').onclick=()=>{page=Math.min(DATA[lang].pages.length-1,page+1);update();};
+let startX=0;
+track.addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
+track.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>45){page += dx<0?1:-1;page=Math.max(0,Math.min(DATA[lang].pages.length-1,page));update();}});
+render();
+</script>
+</body>
+</html>
